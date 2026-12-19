@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/quran_provider.dart';
 import '../services/quran_api_service.dart';
 import '../widgets/error_view.dart';
+import 'surah_reader_screen.dart';
 
 class SurahsScreen extends StatefulWidget {
   const SurahsScreen({super.key});
@@ -98,7 +99,12 @@ class _SurahsScreenState extends State<SurahsScreen> {
           ),
           trailing: Text(surah.name, style: const TextStyle(fontSize: 18)),
           onTap: () {
-            // Will open SurahReaderScreen in the next step
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => SurahReaderScreen(surah: surah),
+              ),
+            );
           },
         );
       },
