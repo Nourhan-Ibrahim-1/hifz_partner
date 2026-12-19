@@ -1,10 +1,20 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'firebase_options.dart';
 import 'providers/quran_provider.dart';
 import 'screens/surahs_screen.dart';
 
-void main() {
+Future<void> main() async {
+  // Required before calling any plugin code before runApp
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Connect the app to the hifz-partner Firebase project
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(
     // Makes QuranProvider available to every screen below it
     ChangeNotifierProvider(

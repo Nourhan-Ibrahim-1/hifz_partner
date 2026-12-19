@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "16500048751",
+    "project_id": "hifz-partner",
+    "storage_bucket": "hifz-partner.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:16500048751:android:81165a3a0d181418f75e9a",
+        "android_client_info": {
+          "package_name": "com.hifzpartner.hifz_partner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB80_z8PaTc0NSmcycuMKn7bJy8pTpXzNY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
