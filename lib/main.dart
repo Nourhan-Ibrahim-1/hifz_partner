@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
+import 'providers/app_auth_provider.dart';
 import 'providers/quran_provider.dart';
-import 'screens/surahs_screen.dart';
+import 'screens/auth_gate.dart';
 
 Future<void> main() async {
   // Required before calling any plugin code before runApp
@@ -16,9 +17,12 @@ Future<void> main() async {
   );
 
   runApp(
-    // Makes QuranProvider available to every screen below it
-    ChangeNotifierProvider(
-      create: (_) => QuranProvider(),
+    // Makes both providers available to every screen
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => QuranProvider()),
+        ChangeNotifierProvider(create: (_) => AppAuthProvider()),
+      ],
       child: const HifzPartnerApp(),
     ),
   );
@@ -33,7 +37,7 @@ class HifzPartnerApp extends StatelessWidget {
       title: 'Hifz Partner',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
-      home: const SurahsScreen(),
+      home: const AuthGate(),
     );
   }
 }

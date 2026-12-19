@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../providers/app_auth_provider.dart';
 import '../providers/quran_provider.dart';
 import '../services/quran_api_service.dart';
 import '../widgets/error_view.dart';
@@ -36,7 +37,16 @@ class _SurahsScreenState extends State<SurahsScreen> {
     final provider = context.watch<QuranProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Surahs')),
+      appBar: AppBar(
+        title: const Text('Surahs'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Log out',
+            onPressed: () => context.read<AppAuthProvider>().signOut(),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
