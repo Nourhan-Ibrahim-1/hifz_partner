@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../services/auth_service.dart';
+import '../services/notification_service.dart';
 
 class AppAuthProvider extends ChangeNotifier {
   final AuthService _service = AuthService();
@@ -19,7 +21,12 @@ class AppAuthProvider extends ChangeNotifier {
     return _run(() => _service.signUp(name, email, password));
   }
 
-  Future<void> signOut() => _service.signOut();
+  Future<void> signOut() async {
+    // Stop this device from receiving the old user's notifications
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid != null) await NotificationService.unregisterDevice(uid);
+    await _service.signOut();
+  }
 
   /// Runs an auth action while tracking loading and error state.
   Future<bool> _run(Future<void> Function() action) async {

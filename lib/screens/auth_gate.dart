@@ -1,8 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import 'home_screen.dart';
 import 'login_screen.dart';
-import 'surahs_screen.dart';
 
 /// Shows the login screen or the app, depending on the auth state.
 class AuthGate extends StatelessWidget {
@@ -20,7 +20,7 @@ class AuthGate extends StatelessWidget {
           );
         }
         if (snapshot.hasData) {
-          return const SurahsScreen();
+          return const HomeScreen();
         }
         return const LoginScreen();
       },

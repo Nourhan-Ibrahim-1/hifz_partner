@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/hifz_status.dart';
 import '../providers/app_auth_provider.dart';
+import '../providers/progress_provider.dart';
 import '../providers/quran_provider.dart';
 import '../services/quran_api_service.dart';
 import '../widgets/error_view.dart';
@@ -61,6 +63,23 @@ class _SurahsScreenState extends State<SurahsScreen> {
               ),
             ),
           ),
+          // Live counters, updated from Firestore in real time
+          Consumer<ProgressProvider>(
+            builder: (context, progress, _) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                // Wrap moves chips to a new line on narrow screens
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    Chip(label: Text('✅ ${progress.memorizedCount} memorized')),
+                    Chip(label: Text('📖 ${progress.learningCount} learning')),
+                  ],
+                ),
+              ),
+            ),
+          ),
           Expanded(child: _buildBody(provider)),
         ],
       ),
@@ -83,6 +102,7 @@ class _SurahsScreenState extends State<SurahsScreen> {
 
   Widget _buildList(QuranProvider provider) {
     final surahs = provider.filteredSurahs;
+    final progress = context.watch<ProgressProvider>();
 
     // Empty state: the search matched nothing
     if (surahs.isEmpty) {
@@ -101,11 +121,31 @@ class _SurahsScreenState extends State<SurahsScreen> {
       itemCount: surahs.length,
       itemBuilder: (context, index) {
         final surah = surahs[index];
+        final status = progress.statusOf(surah.number);
+
         return ListTile(
-          leading: CircleAvatar(child: Text('${surah.number}')),
+                    leading: Hero(
+            tag: 'surah-${surah.number}',
+            // Material keeps the text styled while the avatar is flying
+            child: Material(
+              type: MaterialType.transparency,
+              child: CircleAvatar(
+                backgroundColor: switch (status) {
+                  HifzStatus.memorized => Colors.green.shade200,
+                  HifzStatus.learning => Colors.orange.shade200,
+                  null => null,
+                },
+                child: Text('${surah.number}'),
+              ),
+            ),
+          ),
           title: Text(surah.englishName),
           subtitle: Text(
-            '${surah.englishNameTranslation} • ${surah.numberOfAyahs} ayahs',
+            [
+              surah.englishNameTranslation,
+              '${surah.numberOfAyahs} ayahs',
+              if (status != null) status.label,
+            ].join(' • '),
           ),
           trailing: Text(surah.name, style: const TextStyle(fontSize: 18)),
           onTap: () {

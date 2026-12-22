@@ -1,0 +1,95 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{userId} {
+      // Any logged-in user can read profiles (needed to find invite codes)
+      allow read: if signedIn();
+      allow create: if isMe(userId);
+      allow delete: if false;
+
+      // The owner can edit the profile. Another user may only change
+      // partnerId: set it to themselves when linking, or clear it when
+      // they are the current partner and unlink.
+      allow update: if isMe(userId)
+        || (signedIn()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['partnerId'])
+            && ((resource.data.get('partnerId', null) == null
+                 && request.resource.data.partnerId == request.auth.uid)
+                || (resource.data.get('partnerId', null) == request.auth.uid
+                    && request.resource.data.partnerId == null)));
+
+      // Memorization progress is private to its owner
+      match /progress/{surahId} {
+        allow read, write: if isMe(userId);
+      }
+    }
+
+    match /recitations/{recitationId} {
+      // Only the reciter and her partner can see a recitation
+      allow read: if signedIn()
+        && (resource.data.userId == request.auth.uid
+            || resource.data.partnerId == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid;
+
+      // Only the reviewing partner can mark it as reviewed
+      allow update: if signedIn()
+        && resource.data.partnerId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'mistakesCount', 'reviewedAt']);
+
+      allow delete: if isMe(resource.data.userId);
+
+      match /mistakes/{mistakeId} {
+        function parent() {
+          return get(/databases/$(database)/documents/recitations/$(recitationId)).data;
+        }
+
+        allow read: if signedIn()
+          && (parent().userId == request.auth.uid
+              || parent().partnerId == request.auth.uid);
+
+        // Only the reviewing partner can add or remove mistakes
+        allow create, update, delete: if signedIn()
+          && parent().partnerId == request.auth.uid;
+      }
+    }
+
+    // The chat id is "uidA_uidB", so membership is read from the id itself
+    match /chats/{chatId} {
+      function isMember() {
+        return signedIn() && request.auth.uid in chatId.split('_');
+      }
+
+      // Chat document only holds the typing status
+      allow read, write: if isMember();
+
+      match /messages/{messageId} {
+        allow read: if isMember();
+
+        // You can only send messages as yourself
+        allow create: if isMember()
+          && request.resource.data.senderId == request.auth.uid;
+
+        // The only allowed change is marking a message as read
+        allow update: if isMember()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['read']);
+
+        allow delete: if false;
+      }
+    }
+  }
+}
