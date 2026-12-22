@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/app_auth_provider.dart';
 import '../providers/profile_provider.dart';
+import 'call_screen.dart';
 import 'chat_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -181,6 +182,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildPartnerInfo(ProfileProvider profile) {
     final partner = profile.partner;
+    final me = profile.me!;
 
     return Column(
       key: const ValueKey('partner-info'),
@@ -190,7 +192,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 8),
         if (partner == null)
           const Center(child: CircularProgressIndicator())
-        else
+        else ...[
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: CircleAvatar(
@@ -201,17 +203,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
             title: Text(partner.name),
             subtitle: Text(partner.email),
           ),
-                if (partner != null) ...[
           const SizedBox(height: 8),
-          FilledButton.icon(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => ChatScreen(me: profile.me!, partner: partner),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChatScreen(me: me, partner: partner),
+                    ),
+                  ),
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  label: const Text('Chat'),
+                ),
               ),
-            ),
-            icon: const Icon(Icons.chat_bubble_outline),
-            label: const Text('Chat with partner'),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CallScreen(
+                        partnerName: partner.name,
+                        begin: (session) => session.startCall(
+                          myUid: me.uid,
+                          myName: me.name,
+                          partnerUid: partner.uid,
+                        ),
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.videocam_outlined),
+                  label: const Text('Video call'),
+                ),
+              ),
+            ],
           ),
         ],
         const SizedBox(height: 8),

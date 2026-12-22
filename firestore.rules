@@ -91,5 +91,27 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+
+    // Video call signaling: only the caller and the callee can see a call.
+    // The condition is written out (not in a function) so Firestore can
+    // check the incoming-calls query against it.
+    match /calls/{callId} {
+      allow read, update: if signedIn()
+        && (resource.data.calleeId == request.auth.uid
+            || resource.data.callerId == request.auth.uid);
+
+      // You can only start a call as yourself
+      allow create: if signedIn()
+        && request.resource.data.callerId == request.auth.uid;
+
+      allow delete: if false;
+
+      // callerCandidates and calleeCandidates
+      match /{candidates}/{candidateId} {
+        allow read, write: if signedIn()
+          && (get(/databases/$(database)/documents/calls/$(callId)).data.calleeId == request.auth.uid
+              || get(/databases/$(database)/documents/calls/$(callId)).data.callerId == request.auth.uid);
+      }
+    }
   }
 }
